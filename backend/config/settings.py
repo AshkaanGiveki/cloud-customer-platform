@@ -21,5 +21,5 @@ SESSION_COOKIE_SAMESITE='Lax'
 SESSION_COOKIE_SECURE=os.getenv('COOKIE_SECURE','0')=='1'
 CSRF_COOKIE_SECURE=SESSION_COOKIE_SECURE
 CSRF_TRUSTED_ORIGINS=[s for s in os.getenv('CSRF_TRUSTED_ORIGINS','').split(',') if s]
-SPECTACULAR_SETTINGS={'TITLE':'Cloud Customer Platform API','VERSION':'1.0.0','SERVE_INCLUDE_SCHEMA':False,'ENUM_NAME_OVERRIDES':{'ServiceStatusEnum':[('active','Active'),('suspended','Suspended')]}}
+SPECTACULAR_SETTINGS={'TITLE':'Respina API','VERSION':'1.0.0','SERVE_INCLUDE_SCHEMA':False,'ENUM_NAME_OVERRIDES':{'ServiceStatusEnum':[('active','Active'),('suspended','Suspended')]}}
 REST_FRAMEWORK={'DEFAULT_SCHEMA_CLASS':'drf_spectacular.openapi.AutoSchema','DEFAULT_AUTHENTICATION_CLASSES':['rest_framework.authentication.SessionAuthentication'], 'DEFAULT_PERMISSION_CLASSES':['rest_framework.permissions.IsAuthenticated'], 'EXCEPTION_HANDLER':'config.exceptions.api_exception_handler', 'DEFAULT_PAGINATION_CLASS':'core.pagination.StandardPagination','PAGE_SIZE':20}
