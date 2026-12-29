@@ -167,7 +167,7 @@
 - نسخه محلی جدید: هشت تست Django با SQLite و build فرانت با فونت Vazirmatn موفق شدند؛ healthcheck برای Django و آزمون تغییر وضعیت در smoke test افزوده شد و نیازمند تکرار روی Docker هستند.
 
 - اجرای GitHub Actions شماره 52459129052 برای commit `36bdba7` موفق شد: هشت تست Django با SQLite، تست‌های Go، build فرانت، syntax PHP، ساخت و اجرای Compose/PostgreSQL، ورود مدیر و بررسی تغییر وضعیت از طریق API و Go، مشاهده PHP و خروج. این smoke test همه معیارهای پذیرش و تست مرورگر یا PHP mutation را پوشش نمی‌دهد.
-- انتشار پیش‌نمایش هنوز در جریان است. تلاش اول به دلیل اتمام سهمیه artifact متوقف شد؛ هیچ سرویس تولیدی تغییر نکرد. نسخه دوم در شاخه خصوصی `preview/cloud-customer-platform` با ساخت ترتیبی و منابع محدود اجرا می‌شود؛ موفقیت و HTTPS هنوز باید تأیید شود.
+- انتشار پیش‌نمایش هنوز در جریان است. تلاش اول به دلیل اتمام سهمیه artifact متوقف شد؛ هیچ سرویس تولیدی تغییر نکرد. نسخه دوم در شاخه خصوصی `preview/respina` با ساخت ترتیبی و منابع محدود اجرا می‌شود؛ موفقیت و HTTPS هنوز باید تأیید شود.
 
 - پیش‌نمایش موقت نسخه کد `36bdba7` در آدرس `https://cloudcrm.45.11.186.199.sslip.io/login` روی پورت داخلی 3198 و دیتابیس جدا اجرا شد؛ run `52460912483` ورود مدیر، دریافت مشتریان و HTTPS را بررسی کرد. صفحه ورود از بیرون نیز باز شد. داده‌ها ساختگی‌اند و رمز دمو خارج از کد در سرور و خلاصه خصوصی workflow نگهداری می‌شود.
 - دو مانع artifact quota و عدم دسترسی Docker Hub با انتقال موقت image از GitHub cache رفع شدند؛ همان cache موقت پس از انتقال حذف شد. نسخه پیش‌نمایش هنوز تمام معیارهای پذیرش را برآورده نکرده است: بررسی مرورگر پس از ورود، طراحی نهایی، تست تغییر وضعیت PHP، rate limiting، دسترس‌پذیری، مستندات کامل و سایر موارد تیک‌نخورده باقی‌اند. پیش‌نمایش مناسب داده واقعی یا انتشار نهایی نیست.
@@ -188,7 +188,7 @@
 - CI run `52503421280` برای commit `f65639d` موفق شد: تست‌های SQLite، اعتبارسنجی OpenAPI، تست Go، build فرانت، syntax PHP، Compose، تست‌های PostgreSQL، تست همزمانی وضعیت و smoke test احراز هویت همگی سبز هستند.
 - خطای قبلی PostgreSQL در مرحله teardown رفع شد؛ connectionهای thread-local تست همزمانی اکنون صراحتاً بسته می‌شوند.
 - جدول‌های فهرست مشتریان و سرویس‌ها در viewport موبایل به ردیف‌های کارت‌مانند responsive تبدیل شدند؛ frontend build و تست‌های CI موفق‌اند.
-- snapshot انتشار در شاخه `server-deploy: preview/cloud-customer-platform` با commit `70d25f7` به‌روزرسانی شد.
+- snapshot انتشار در شاخه `server-deploy: preview/respina` با commit `70d25f7` به‌روزرسانی شد.
 - deployment run `52504409978` موفق شد: ساخت image archive، انتقال cache موقت، اجرای Compose ایزوله، اتصال Caddy، بررسی HTTPS و حذف cache موقت همگی موفق‌اند.
 - endpoint عمومی فعلی با HTTPS و HTTP 200 بررسی شد: `https://cloudcrm.45.11.186.199.sslip.io/login`.
 - این شواهد فقط معیارهای ذکرشده را تأیید می‌کنند. معیارهای rate limiting، error envelope/request ID، Swagger UI، تست واقعی مرورگر و viewport، accessibility audit، load test، backup/restore و hardening نهایی هنوز تیک نخورده‌اند.
