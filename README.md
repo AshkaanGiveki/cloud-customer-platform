@@ -1,60 +1,193 @@
-# پنل مدیریت مشتریان و سرویس‌های ابری
+# Cloud Customer Platform
 
-این پروژه تمرین مصاحبه Full Stack است و **هنوز در حال توسعه است**. مرجع محدوده و پذیرش، [PROJECT_CHECKLIST.md](PROJECT_CHECKLIST.md) است؛ موارد بدون تیک تکمیل‌شده محسوب نمی‌شوند. پیش‌نمایش موقت با داده ساختگی اجرا شده و برای داده واقعی یا production نیست.
+A full-stack customer and cloud-service management platform created as an interview project.
 
-## اجزا
+The system demonstrates a production-oriented architecture across a Persian RTL web interface, a Django REST API, PostgreSQL, an independent Go health service, a PHP API consumer, and a Docker/Caddy deployment.
 
-- رابط فارسی راست‌به‌چپ: Next.js، TypeScript و TanStack Query.
-- API و منطق اصلی: Django و Django REST Framework؛ PostgreSQL.
-- سرویس مستقل Go برای liveness و خواندن وضعیت سرویس مجاز.
-- صفحه PHP برای اطلاعات مشتری، سرویس و تغییر وضعیت.
-- Caddy و Docker Compose برای یک origin و راه‌اندازی هماهنگ.
+## Product scope
 
-جزئیات در [معماری](docs/architecture.md)، [دیتابیس](docs/database.md)، [API](docs/api.md)، [تصمیم‌ها](docs/decisions.md) و [عیب‌یابی](docs/runbook.md) هستند.
+The platform supports:
 
-## اجرای آزمایشی محلی
+- Session-based authentication with CSRF protection
+- Administrator and customer roles
+- Customer directory with search, ordering, and pagination
+- Customer detail pages
+- Cloud-service registration and service history
+- Service status transitions between active and suspended
+- Transactional status history
+- Role-based authorization and customer data isolation
+- Go-based health checks
+- PHP-based API consumption
+- OpenAPI schema and authenticated Swagger UI
+- Responsive Persian RTL interface
+- Docker-based local and server deployment
 
-پیش‌نیاز: Docker و Docker Compose و دسترسی اینترنت برای دریافت imageها و packageها. از ریشه مخزن:
+This repository is intentionally limited to customer and service management. It does not claim to implement billing, payments, real VPS provisioning, ticketing, email/SMS delivery, or production monitoring.
+
+## Architecture
+
+| Layer | Responsibility | Technology |
+| --- | --- | --- |
+| Frontend | Persian RTL application, role-based navigation, forms, data fetching | Next.js, TypeScript, TanStack Query |
+| Backend | Authentication, authorization, business rules, API | Django, Django REST Framework |
+| Database | Durable relational persistence and transactional history | PostgreSQL |
+| Health service | Independent liveness and authorized service-status checks | Go |
+| API consumer | Server-side customer/service view and status mutation | PHP |
+| Edge | Single-origin routing and TLS termination | Caddy |
+| Packaging | Reproducible local and preview environments | Docker Compose |
+
+The backend is the source of truth for identity, authorization, customer ownership, service state, and status history. The Go and PHP services do not replace backend authorization.
+
+## Try the hosted preview
+
+The HTTPS URL is preferred when the network permits it:
+
+- [HTTPS preview](https://cloudcrm.45.11.186.199.sslip.io/login)
+
+A mobile/VPN-compatible HTTP fallback is also available for this synthetic demo:
+
+- [HTTP preview](http://cloudcrm.45.11.186.199.sslip.io/login)
+
+### Hosted demo accounts
+
+| Role | Email | Password |
+| --- | --- | --- |
+| Administrator | `admin@example.test` | Provided with the private preview handoff |
+| Customer 1 | `customer1@example.test` | The same preview demo password |
+| Customer 2 | `customer2@example.test` | The same preview demo password |
+
+The preview contains synthetic data only. Do not enter real customer information.
+
+## Authentication and account provisioning
+
+There is currently no public sign-up page or self-registration endpoint.
+
+This is intentional for the interview scope: customer accounts are provisioned by the system owner, rather than allowing unrestricted account creation. The demo seed creates:
+
+- One administrator account
+- Two customer accounts
+- Customer records linked to those accounts
+- Active and suspended services
+- A customer record without a service
+
+For a real product, self-registration would require an explicit product decision covering email verification, password policy, account activation, abuse prevention, duplicate ownership, consent, and recovery. It should not be added as an unreviewed shortcut.
+
+## Run locally with one command
+
+Prerequisite: install Docker Desktop with Docker Compose enabled.
+
+From a terminal, run:
 
 ```bash
-docker compose up --build
+git clone https://github.com/AshkaanGiveki/cloud-customer-platform.git && cd cloud-customer-platform && docker compose up --build
 ```
 
-برنامه در `http://localhost:8080` در دسترس قرار می‌گیرد. مهاجرت و ساخت داده دمو به‌صورت خودکار انجام می‌شوند. حساب مدیر محلی `admin@example.test` و رمز محلی `local-demo-change-me` است. مشتری‌های آزمایشی `customer1@example.test` و `customer2@example.test` با همین رمز محلی ایجاد می‌شوند. این مقادیر فقط برای داده ساختگی روی سیستم محلی هستند. اجرای مجدد seed، حساب موجود را بازنویسی نمی‌کند.
+Then open:
 
-| نشانی محلی | کاربرد |
+- http://localhost:8080/login
+
+The first startup builds the images, runs migrations, and creates synthetic demo data.
+
+### Local demo accounts
+
+| Role | Email | Password |
+| --- | --- | --- |
+| Administrator | `admin@example.test` | `local-demo-change-me` |
+| Customer 1 | `customer1@example.test` | `local-demo-change-me` |
+| Customer 2 | `customer2@example.test` | `local-demo-change-me` |
+
+These credentials are for a fresh local demo only. Existing accounts are not overwritten by subsequent seed runs.
+
+To stop the environment:
+
+```bash
+docker compose down
+```
+
+To remove the local database volume and recreate the demo from scratch:
+
+```bash
+docker compose down -v && docker compose up --build
+```
+
+The `-v` option is destructive for the local demo database and should not be used against a database containing data that must be preserved.
+
+## Important local routes
+
+| Route | Purpose |
 | --- | --- |
-| `/login` | ورود به رابط اصلی |
-| `/customers` | فهرست مشتریان برای مدیر |
-| `/api/v1/` | پیشوند API |
-| `/api/v1/schema.json` | OpenAPI برای کاربر واردشده |
-| `/health` | liveness سرویس Go |
-| `/php/?id=1` | صفحه PHP برای مشتری دارای مجوز |
+| `/login` | Authentication |
+| `/customers` | Administrator customer directory |
+| `/customers/:id` | Customer detail and services |
+| `/services` | Administrator service directory |
+| `/system-health` | Administrator-only service health view |
+| `/api/v1/schema.json` | Authenticated OpenAPI JSON |
+| `/api/v1/docs/` | Authenticated Swagger UI |
+| `/health` | Go liveness endpoint |
+| `/php/?id=1` | PHP customer/service view |
 
-پورت پیش‌فرض فقط روی `127.0.0.1` bind می‌شود. `.env.example` حاوی مقادیر محلی است؛ قبل از دسترسی خارج از سیستم و هر استقرار واقعی، secretهای مستقل، TLS، میزبان مجاز و سیاست امنیتی لازم است. پیش‌نمایش سرور تنظیمات و رمز جداگانه دارد.
+## API and security
 
-برای توقف، `docker compose down` را اجرا کنید. **`docker compose down -v` داده‌های volume دمو را حذف می‌کند.** برای دیدن گزارش‌ها `docker compose logs` و برای وضعیت سرویس‌ها `docker compose ps` استفاده کنید.
+The API is versioned under `/api/v1/` and uses Django session authentication.
 
-## تست
+Implemented controls include:
 
-در CI، Django روی SQLite تست می‌شود و تست‌های Go، build فرانت، syntax PHP، ساخت Compose و smoke test با PostgreSQL اجرا می‌شوند. نتایج و محدودیت هر اجرا در چک‌لیست ثبت شده است. تست‌ها تمام معیارهای پذیرش، امنیت production و تجربه کامل مرورگر را اثبات نمی‌کنند.
+- HttpOnly session cookies
+- CSRF cookie/header protection for state-changing requests
+- Role and object-level authorization
+- Customer isolation at the queryset/API layer
+- Transactional status changes and history writes
+- Login throttling after repeated failures
+- Request correlation through `X-Request-ID`
+- Structured API error metadata
+- PostgreSQL foreign keys, constraints, and protected deletion behavior
+- No credentials or real customer data committed to the repository
+
+The complete API contract is documented in [docs/api.md](docs/api.md).
+
+## Verification
+
+The CI pipeline validates:
+
+- Django tests on SQLite and PostgreSQL
+- Concurrent service-status updates
+- OpenAPI generation and validation
+- Frontend tests and production build
+- Go unit tests
+- PHP syntax
+- Docker Compose startup
+- Authenticated integration smoke tests
+
+Run the main checks locally when the relevant toolchains are installed:
 
 ```bash
-# پس از نصب وابستگی‌های backend در محیط مناسب
-cd backend
-DJANGO_SETTINGS_MODULE=config.test_settings python manage.py test core.tests
-
-# در محیط دارای Go
-cd ../health-service
-go test ./...
-
-# در محیط دارای Node.js
-cd ../frontend
-npm ci && npm test && npm run build
+cd backend && DJANGO_SETTINGS_MODULE=config.test_settings python manage.py test core.tests
+cd ../health-service && go test ./...
+cd ../frontend && npm ci && npm test && npm run build
 ```
 
-در محیط دارای Docker، پس از بالا آمدن برنامه از ریشه مخزن می‌توان `bash scripts/smoke-compose.sh` را اجرا کرد. این اسکریپت داده دمو را تغییر می‌دهد و برای دیتابیس واقعی مناسب نیست.
+## Documentation
 
-## استفاده از AI
+- [Architecture](docs/architecture.md)
+- [Database design](docs/database.md)
+- [API contract](docs/api.md)
+- [Technical decisions](docs/decisions.md)
+- [Operational runbook](docs/runbook.md)
+- [Acceptance checklist](PROJECT_CHECKLIST.md)
 
-از ChatGPT/Codex برای تحلیل سناریو، طراحی، نوشتن و بازبینی اولیه کد، تست و مستندات استفاده شده است. مسئولیت بررسی، اجرای تست و توانایی توضیح کد برای تحویل و دفاع بر عهده توسعه‌دهنده است.
+## AI-assisted development disclosure
+
+AI tools were used for analysis, implementation assistance, test drafting, documentation drafting, and review support. The developer remains responsible for architecture decisions, security review, test execution, debugging, and being able to explain every submitted component.
+
+## Current limitations
+
+This repository is an interview project and preview deployment. The following items require additional product or production decisions before a real release:
+
+- Public self-registration and account recovery
+- Shared distributed rate-limit storage
+- Full browser E2E coverage
+- Formal accessibility audit
+- Load testing
+- Backup and restore procedures
+- Production observability and alerting
+- Final CSP and infrastructure hardening
