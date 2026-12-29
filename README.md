@@ -1,4 +1,4 @@
-# Cloud Customer Platform
+# Respina
 
 A full-stack customer and cloud-service management platform created as an interview project.
 
@@ -79,7 +79,7 @@ Prerequisite: install Docker Desktop with Docker Compose enabled.
 From a terminal, run:
 
 ```bash
-git clone https://github.com/AshkaanGiveki/cloud-customer-platform.git && cd cloud-customer-platform && docker compose up --build
+git clone https://github.com/AshkaanGiveki/cloud-customer-platform.git && cd respina && docker compose up --build
 ```
 
 Then open:
