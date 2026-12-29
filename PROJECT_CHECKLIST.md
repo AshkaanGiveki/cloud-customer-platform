@@ -181,3 +181,14 @@
 
 - CI شماره `52470017561` برای commit `e0eb1d1` موفق بود: تست‌های Django با SQLite، اعتبارسنجی OpenAPI، تست Go، شش تست فرانت، build و اجرای Compose/PostgreSQL و smoke test شامل schema، PHP و مجوز بین مشتریان. بررسی بصری نسخه جدید و انتشار آن هنوز انجام نشده است.
 - تست‌های rollback، صفحه‌بندی و تغییر همزمان وضعیت افزوده شدند؛ ۱۲ تست محلی SQLite موفق و تست همزمانی به علت نیاز به PostgreSQL رد نشده، بلکه skip شده است. اجرای همه آن‌ها روی PostgreSQL در CI در انتظار تأیید است. دو تست بیشتر برای نقش مشتری و بازبینی خطای سلامت به فرانت افزوده شد؛ تست بصری مرورگر همچنان باز است.
+
+
+### گزارش پیشرفت پیاده‌سازی — پس از commit `f65639d` و انتشار `70d25f7` — ۱۴۰۵/۱۰/۰۸
+
+- CI run `52503421280` برای commit `f65639d` موفق شد: تست‌های SQLite، اعتبارسنجی OpenAPI، تست Go، build فرانت، syntax PHP، Compose، تست‌های PostgreSQL، تست همزمانی وضعیت و smoke test احراز هویت همگی سبز هستند.
+- خطای قبلی PostgreSQL در مرحله teardown رفع شد؛ connectionهای thread-local تست همزمانی اکنون صراحتاً بسته می‌شوند.
+- جدول‌های فهرست مشتریان و سرویس‌ها در viewport موبایل به ردیف‌های کارت‌مانند responsive تبدیل شدند؛ frontend build و تست‌های CI موفق‌اند.
+- snapshot انتشار در شاخه `server-deploy: preview/cloud-customer-platform` با commit `70d25f7` به‌روزرسانی شد.
+- deployment run `52504409978` موفق شد: ساخت image archive، انتقال cache موقت، اجرای Compose ایزوله، اتصال Caddy، بررسی HTTPS و حذف cache موقت همگی موفق‌اند.
+- endpoint عمومی فعلی با HTTPS و HTTP 200 بررسی شد: `https://cloudcrm.45.11.186.199.sslip.io/login`.
+- این شواهد فقط معیارهای ذکرشده را تأیید می‌کنند. معیارهای rate limiting، error envelope/request ID، Swagger UI، تست واقعی مرورگر و viewport، accessibility audit، load test، backup/restore و hardening نهایی هنوز تیک نخورده‌اند.
