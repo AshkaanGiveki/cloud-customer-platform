@@ -40,3 +40,13 @@ jobs:
         run: php -l php-client/public/index.php
       - name: Compose configuration
         run: docker compose config --quiet
+      - name: Build and run compose integration
+        run: docker compose up --build -d
+      - name: Smoke test authenticated routes
+        run: bash scripts/smoke-compose.sh
+      - name: Diagnostics
+        if: failure()
+        run: docker compose ps && docker compose logs --tail=80
+      - name: Stop
+        if: always()
+        run: docker compose down -v
