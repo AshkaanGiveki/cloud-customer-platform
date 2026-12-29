@@ -1,8 +1,10 @@
 from django.contrib.auth import authenticate, login, logout
+from django.core.cache import cache
 from django.db import IntegrityError, transaction
 from django.db.models import Count, Q
 from django.shortcuts import get_object_or_404
 from django.utils.decorators import method_decorator
+from hashlib import sha256
 from django.views.decorators.csrf import ensure_csrf_cookie, csrf_protect
 from rest_framework import generics, permissions, status
 from rest_framework.authentication import SessionAuthentication
@@ -39,8 +41,16 @@ class LoginView(APIView):
         email=str(request.data.get('email','')).strip().lower()
         password=request.data.get('password','')
         if not email or not isinstance(password,str) or not password: raise ValidationError({'detail':'ایمیل و رمز عبور الزامی است.'})
+        identity = f"{request.META.get('REMOTE_ADDR','unknown')}:{email}"
+        key = 'cloudcrm:login-failures:' + sha256(identity.encode()).hexdigest()
+        failures = int(cache.get(key, 0) or 0)
+        if failures >= 5:
+            return Response({'detail':'تعداد تلاش‌های ناموفق بیش از حد مجاز است. بعداً دوباره تلاش کنید.'}, status=429, headers={'Retry-After':'900'})
         user=authenticate(request,email=email,password=password)
-        if user is None: return Response({'detail':'ایمیل یا رمز عبور نادرست است.'},status=400)
+        if user is None:
+            cache.set(key, failures + 1, timeout=900)
+            return Response({'detail':'ایمیل یا رمز عبور نادرست است.'},status=400)
+        cache.delete(key)
         login(request,user)
         return Response({'user': user_data(user)})
 

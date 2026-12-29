@@ -1,6 +1,6 @@
 # API فعلی
 
-پیشوند `/api/v1/` است. داده‌ها JSON و تاریخ‌ها ISO 8601 هستند. نشست مرورگر با cookie انجام می‌شود. پیش از ورود یا عملیات تغییردهنده، `GET /auth/csrf/` را دریافت و مقدار cookie `csrftoken` را در header `X-CSRFToken` ارسال کنید؛ cookie نشست نیز باید به همان origin ارسال شود. schema خودکار OpenAPI در `/api/v1/schema.json` برای کاربران واردشده در دسترس است. نمونه‌های curl کامل هنوز باید اضافه شوند.
+پیشوند `/api/v1/` است. داده‌ها JSON و تاریخ‌ها ISO 8601 هستند. نشست مرورگر با cookie انجام می‌شود. پیش از ورود یا عملیات تغییردهنده، `GET /auth/csrf/` را دریافت و مقدار cookie `csrftoken` را در header `X-CSRFToken` ارسال کنید؛ cookie نشست نیز باید به همان origin ارسال شود. schema خودکار OpenAPI در `/api/v1/schema.json` و Swagger UI در `/api/v1/docs/` برای کاربران واردشده در دسترس است. پاسخ‌های خطا علاوه بر جزئیات سازگار قبلی، `code`، `message`، `details` و `request_id` دارند و header `X-Request-ID` برای correlation روی تمام پاسخ‌ها تنظیم می‌شود. ورود ناموفق برای هر IP/email پس از پنج تلاش در بازه ۱۵ دقیقه با 429 محدود می‌شود؛ در چند instance باید cache مشترک استفاده شود.
 
 | متد و مسیر | نقش مجاز | کاربرد |
 | --- | --- | --- |

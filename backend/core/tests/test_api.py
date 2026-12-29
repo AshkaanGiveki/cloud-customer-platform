@@ -38,6 +38,17 @@ class AccessTests(TestCase):
         r=client.post('/api/v1/auth/login/',{'email':self.admin.email,'password':'test-password'},format='json',HTTP_X_CSRFTOKEN=token)
         self.assertEqual(r.status_code,200)
         self.assertEqual(client.get('/api/v1/auth/me/').status_code,200)
+    def test_login_rate_limit_returns_429(self):
+        from django.core.cache import cache
+        client=APIClient(enforce_csrf_checks=True)
+        client.get('/api/v1/auth/csrf/')
+        token=client.cookies['csrftoken'].value
+        for _ in range(5):
+            self.assertEqual(client.post('/api/v1/auth/login/',{'email':self.admin.email,'password':'wrong'},format='json',HTTP_X_CSRFTOKEN=token).status_code,400)
+        response=client.post('/api/v1/auth/login/',{'email':self.admin.email,'password':'wrong'},format='json',HTTP_X_CSRFTOKEN=token)
+        self.assertEqual(response.status_code,429)
+        self.assertIn('Retry-After', response)
+        cache.clear()
     def test_customer_cannot_create_service_or_access_history(self):
         self.client.force_authenticate(self.user_a)
         create=self.client.post(f'/api/v1/customers/{self.a.pk}/services/',{'name':'x','service_type':'vps','status':'active'},format='json')
@@ -77,6 +88,9 @@ class AccessTests(TestCase):
         self.assertIn('/api/v1/customers/',response.data['paths'])
         self.assertIn('/api/v1/services/{id}/status/',response.data['paths'])
         self.assertIn('patch',response.data['paths']['/api/v1/services/{id}/status/'])
+        docs=self.client.get('/api/v1/docs/')
+        self.assertEqual(docs.status_code,200)
+        self.assertIn('swagger',docs.content.decode().lower())
     def test_failed_history_insert_rolls_back_status(self):
         from unittest.mock import patch
         self.client.force_authenticate(self.admin)

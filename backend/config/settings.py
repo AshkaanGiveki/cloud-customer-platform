@@ -5,7 +5,7 @@ SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY', 'local-development-only-insecur
 DEBUG = os.environ.get('DJANGO_DEBUG', '0') == '1'
 ALLOWED_HOSTS = os.environ.get('DJANGO_ALLOWED_HOSTS', 'localhost,127.0.0.1,backend').split(',')
 INSTALLED_APPS = ['django.contrib.auth','django.contrib.contenttypes','django.contrib.sessions','django.contrib.messages','django.contrib.staticfiles','rest_framework','drf_spectacular','core']
-MIDDLEWARE = ['django.middleware.security.SecurityMiddleware','django.contrib.sessions.middleware.SessionMiddleware','django.middleware.common.CommonMiddleware','django.middleware.csrf.CsrfViewMiddleware','django.contrib.auth.middleware.AuthenticationMiddleware']
+MIDDLEWARE = ['django.middleware.security.SecurityMiddleware','django.contrib.sessions.middleware.SessionMiddleware','django.middleware.common.CommonMiddleware','config.middleware.RequestIDMiddleware','django.middleware.csrf.CsrfViewMiddleware','django.contrib.auth.middleware.AuthenticationMiddleware']
 ROOT_URLCONF = 'config.urls'
 WSGI_APPLICATION = 'config.wsgi.application'
 AUTH_USER_MODEL = 'core.User'
@@ -22,4 +22,4 @@ SESSION_COOKIE_SECURE=os.getenv('COOKIE_SECURE','0')=='1'
 CSRF_COOKIE_SECURE=SESSION_COOKIE_SECURE
 CSRF_TRUSTED_ORIGINS=[s for s in os.getenv('CSRF_TRUSTED_ORIGINS','').split(',') if s]
 SPECTACULAR_SETTINGS={'TITLE':'Cloud Customer Platform API','VERSION':'1.0.0','SERVE_INCLUDE_SCHEMA':False,'ENUM_NAME_OVERRIDES':{'ServiceStatusEnum':[('active','Active'),('suspended','Suspended')]}}
-REST_FRAMEWORK={'DEFAULT_SCHEMA_CLASS':'drf_spectacular.openapi.AutoSchema','DEFAULT_AUTHENTICATION_CLASSES':['rest_framework.authentication.SessionAuthentication'], 'DEFAULT_PERMISSION_CLASSES':['rest_framework.permissions.IsAuthenticated'], 'DEFAULT_PAGINATION_CLASS':'core.pagination.StandardPagination','PAGE_SIZE':20}
+REST_FRAMEWORK={'DEFAULT_SCHEMA_CLASS':'drf_spectacular.openapi.AutoSchema','DEFAULT_AUTHENTICATION_CLASSES':['rest_framework.authentication.SessionAuthentication'], 'DEFAULT_PERMISSION_CLASSES':['rest_framework.permissions.IsAuthenticated'], 'EXCEPTION_HANDLER':'config.exceptions.api_exception_handler', 'DEFAULT_PAGINATION_CLASS':'core.pagination.StandardPagination','PAGE_SIZE':20}
