@@ -9,8 +9,9 @@ from rest_framework.authentication import SessionAuthentication
 from rest_framework.exceptions import ValidationError
 from rest_framework.response import Response
 from rest_framework.views import APIView
+from drf_spectacular.utils import extend_schema, extend_schema_view, OpenApiParameter
 from .models import Customer, Service, ServiceStatusHistory
-from .serializers import CustomerSerializer, ServiceSerializer, StatusSerializer, HistorySerializer
+from .serializers import CustomerSerializer, ServiceSerializer, StatusSerializer, HistorySerializer, LoginRequestSerializer, LoginResponseSerializer, UserInfoSerializer
 
 class AdminOnly(permissions.BasePermission):
     def has_permission(self, request, view): return bool(request.user.is_authenticated and request.user.role == 'admin')
@@ -26,12 +27,14 @@ def services_for(user):
 @method_decorator(ensure_csrf_cookie, name='dispatch')
 class CSRFView(APIView):
     permission_classes=[permissions.AllowAny]
+    @extend_schema(responses={204: None}, description='Set the CSRF cookie before login or other unsafe requests.')
     def get(self,request): return Response(status=status.HTTP_204_NO_CONTENT)
 
 @method_decorator(csrf_protect, name='dispatch')
 class LoginView(APIView):
     permission_classes=[permissions.AllowAny]
     authentication_classes=[]
+    @extend_schema(request=LoginRequestSerializer, responses={200: LoginResponseSerializer}, description='Authenticate with an email and password; requires the CSRF cookie and header.')
     def post(self,request):
         email=str(request.data.get('email','')).strip().lower()
         password=request.data.get('password','')
@@ -45,14 +48,18 @@ def user_data(user):
     return {'id':user.id,'email':user.email,'role':user.role,'customer_id':Customer.objects.filter(user=user).values_list('id',flat=True).first()}
 
 class MeView(APIView):
+    @extend_schema(responses=UserInfoSerializer)
     def get(self,request): return Response(user_data(request.user))
 class LogoutView(APIView):
+    @extend_schema(request=None, responses={204: None})
     def post(self,request): logout(request); return Response(status=204)
 
+@extend_schema_view(get=extend_schema(parameters=[OpenApiParameter('search', str), OpenApiParameter('ordering', str)], description='Administrator customer directory.'))
 class CustomerList(generics.ListCreateAPIView):
     serializer_class=CustomerSerializer
     permission_classes=[AdminOnly]
     def get_queryset(self):
+        if getattr(self, 'swagger_fake_view', False): return Customer.objects.none()
         qs=customers_for(self.request.user)
         term=self.request.query_params.get('search','').strip()[:150]
         if term: qs=qs.filter(Q(full_name__icontains=term)|Q(email__icontains=term)|Q(phone__icontains=term))
@@ -66,12 +73,14 @@ class CustomerList(generics.ListCreateAPIView):
 
 class CustomerDetail(generics.RetrieveAPIView):
     serializer_class=CustomerSerializer
-    def get_queryset(self): return customers_for(self.request.user)
+    def get_queryset(self): return Customer.objects.none() if getattr(self, 'swagger_fake_view', False) else customers_for(self.request.user)
 
+@extend_schema_view(get=extend_schema(parameters=[OpenApiParameter('status', str), OpenApiParameter('service_type', str)]))
 class CustomerServices(generics.ListCreateAPIView):
     serializer_class=ServiceSerializer
     def get_customer(self): return get_object_or_404(customers_for(self.request.user),pk=self.kwargs['customer_id'])
     def get_queryset(self):
+        if getattr(self, 'swagger_fake_view', False): return Service.objects.none()
         qs=services_for(self.request.user).filter(customer=self.get_customer())
         for field in ('status','service_type'):
             if self.request.query_params.get(field): qs=qs.filter(**{field:self.request.query_params[field]})
@@ -83,10 +92,12 @@ class CustomerServices(generics.ListCreateAPIView):
         if 'customer_id' in self.request.data: raise ValidationError({'customer_id':'مشتری از آدرس مشخص می‌شود.'})
         serializer.save(customer=self.get_customer())
 
+@extend_schema_view(get=extend_schema(parameters=[OpenApiParameter('search', str), OpenApiParameter('status', str), OpenApiParameter('service_type', str), OpenApiParameter('customer_id', int), OpenApiParameter('ordering', str)]))
 class ServiceList(generics.ListAPIView):
     serializer_class=ServiceSerializer
     permission_classes=[AdminOnly]
     def get_queryset(self):
+        if getattr(self, 'swagger_fake_view', False): return Service.objects.none()
         qs=services_for(self.request.user)
         term=self.request.query_params.get('search','').strip()[:150]
         if term: qs=qs.filter(Q(name__icontains=term)|Q(customer__full_name__icontains=term))
@@ -101,10 +112,11 @@ class ServiceList(generics.ListAPIView):
 
 class ServiceDetail(generics.RetrieveAPIView):
     serializer_class=ServiceSerializer
-    def get_queryset(self): return services_for(self.request.user)
+    def get_queryset(self): return Service.objects.none() if getattr(self, 'swagger_fake_view', False) else services_for(self.request.user)
 
 class ChangeStatus(APIView):
     permission_classes=[AdminOnly]
+    @extend_schema(request=StatusSerializer, responses={200: ServiceSerializer})
     def patch(self,request,pk):
         data=StatusSerializer(data=request.data); data.is_valid(raise_exception=True)
         with transaction.atomic():
@@ -118,5 +130,6 @@ class ChangeStatus(APIView):
 class HistoryList(generics.ListAPIView):
     serializer_class=HistorySerializer
     def get_queryset(self):
+        if getattr(self, 'swagger_fake_view', False): return ServiceStatusHistory.objects.none()
         service=get_object_or_404(services_for(self.request.user),pk=self.kwargs['pk'])
         return service.history.all()

@@ -27,6 +27,7 @@ docker compose up --build
 | `/login` | ورود به رابط اصلی |
 | `/customers` | فهرست مشتریان برای مدیر |
 | `/api/v1/` | پیشوند API |
+| `/api/v1/schema.json` | OpenAPI برای کاربر واردشده |
 | `/health` | liveness سرویس Go |
 | `/php/?id=1` | صفحه PHP برای مشتری دارای مجوز |
 
@@ -49,7 +50,7 @@ go test ./...
 
 # در محیط دارای Node.js
 cd ../frontend
-npm ci && npm run build
+npm ci && npm test && npm run build
 ```
 
 در محیط دارای Docker، پس از بالا آمدن برنامه از ریشه مخزن می‌توان `bash scripts/smoke-compose.sh` را اجرا کرد. این اسکریپت داده دمو را تغییر می‌دهد و برای دیتابیس واقعی مناسب نیست.

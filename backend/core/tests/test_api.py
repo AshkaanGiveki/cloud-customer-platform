@@ -69,3 +69,11 @@ class AccessTests(TestCase):
         token=client.cookies['csrftoken'].value
         self.assertEqual(client.post('/api/v1/auth/logout/',{},format='json',HTTP_X_CSRFTOKEN=token).status_code,204)
         self.assertNotEqual(client.get('/api/v1/auth/me/').status_code,200)
+    def test_openapi_schema_requires_auth_and_describes_routes(self):
+        self.assertIn(self.client.get('/api/v1/schema.json').status_code, [401, 403])
+        self.client.force_authenticate(self.admin)
+        response=self.client.get('/api/v1/schema.json')
+        self.assertEqual(response.status_code,200)
+        self.assertIn('/api/v1/customers/',response.data['paths'])
+        self.assertIn('/api/v1/services/{id}/status/',response.data['paths'])
+        self.assertIn('patch',response.data['paths']['/api/v1/services/{id}/status/'])

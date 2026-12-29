@@ -19,6 +19,11 @@ jobs:
         env:
           DJANGO_SETTINGS_MODULE: config.test_settings
         run: python manage.py test core.tests -v 2
+      - name: Validate OpenAPI schema
+        working-directory: backend
+        env:
+          DJANGO_SETTINGS_MODULE: config.test_settings
+        run: python manage.py spectacular --file /tmp/openapi.yml --validate --fail-on-warn
       - uses: actions/setup-go@v5
         with:
           go-version: '1.23'
@@ -35,7 +40,7 @@ jobs:
         working-directory: frontend
         env:
           NEXT_TELEMETRY_DISABLED: '1'
-        run: npm ci --no-audit --no-fund && npm run build
+        run: npm ci --no-audit --no-fund && npm test && npm run build
       - name: PHP syntax
         run: php -l php-client/public/index.php
       - name: Compose configuration

@@ -31,3 +31,16 @@ class HistorySerializer(serializers.ModelSerializer):
     class Meta:
         model=ServiceStatusHistory
         fields=['id','previous_status','new_status','changed_by_id','changed_at']
+
+class LoginRequestSerializer(serializers.Serializer):
+    email=serializers.EmailField()
+    password=serializers.CharField(write_only=True,trim_whitespace=False)
+
+class UserInfoSerializer(serializers.Serializer):
+    id=serializers.IntegerField()
+    email=serializers.EmailField()
+    role=serializers.ChoiceField(choices=['admin','customer'])
+    customer_id=serializers.IntegerField(allow_null=True)
+
+class LoginResponseSerializer(serializers.Serializer):
+    user=UserInfoSerializer()

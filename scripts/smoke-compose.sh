@@ -17,6 +17,8 @@ login_json=$(python3 -c 'import json,os; print(json.dumps({"email":"admin@exampl
 login=$(code -b "$jar" -c "$jar" -H "X-CSRFToken: $csrf" -H 'Content-Type: application/json' --data "$login_json" "$base/api/v1/auth/login/")
 [ "$login" = 200 ] || { printf 'Admin login returned %s\n' "$login"; exit 1; }
 csrf=$(awk '$6 == "csrftoken" {print $7}' "$jar")
+[ "$(code -b "$jar" "$base/api/v1/schema.json")" = 200 ]
+python3 -c 'import json,sys; assert "/api/v1/customers/" in json.load(open(sys.argv[1]))["paths"]' "$tmpdir/body"
 customers=$(code -b "$jar" "$base/api/v1/customers/")
 [ "$customers" = 200 ] || { echo "Customers: $customers"; exit 1; }
 customer_id=$(python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); assert d["count"] >= 3; print(d["results"][0]["id"])' "$tmpdir/body")
