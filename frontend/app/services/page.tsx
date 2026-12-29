@@ -1,0 +1,5 @@
+'use client';
+import {useQuery} from '@tanstack/react-query';
+import {Shell} from '@/components/shell';
+import {api,Page,Service,faDate} from '@/lib/api';
+export default function Services(){const q=useQuery({queryKey:['services'],queryFn:()=>api<Page<Service>>('/services/')});return <Shell><div className="page-heading"><div><div className="eyebrow">فضای کاری</div><h1>سرویس‌ها</h1><p>نگاهی به سرویس‌های ثبت‌شده در سامانه.</p></div></div><section className="panel"><div className="panel-top"><div><h2>فهرست سرویس‌ها</h2><p>برای مدیریت، به صفحه مشتری مراجعه کنید.</p></div></div>{q.isLoading?<div className="state">در حال دریافت اطلاعات...</div>:q.isError?<div className="state">دریافت اطلاعات ناموفق بود.</div>:<div className="service-list">{q.data?.results.map(s=><div key={s.id} className="service-row"><div className="service-name"><b>{s.name}</b><span>{s.service_type} · {faDate(s.created_at)}</span></div><span className={'badge '+(s.status==='active'?'green':'amber')}>{s.status==='active'?'فعال':'تعلیق‌شده'}</span></div>)}</div>}</section></Shell>}
