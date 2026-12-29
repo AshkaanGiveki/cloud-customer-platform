@@ -192,3 +192,15 @@
 - deployment run `52504409978` موفق شد: ساخت image archive، انتقال cache موقت، اجرای Compose ایزوله، اتصال Caddy، بررسی HTTPS و حذف cache موقت همگی موفق‌اند.
 - endpoint عمومی فعلی با HTTPS و HTTP 200 بررسی شد: `https://cloudcrm.45.11.186.199.sslip.io/login`.
 - این شواهد فقط معیارهای ذکرشده را تأیید می‌کنند. معیارهای rate limiting، error envelope/request ID، Swagger UI، تست واقعی مرورگر و viewport، accessibility audit، load test، backup/restore و hardening نهایی هنوز تیک نخورده‌اند.
+
+
+### گزارش پیشرفت پیاده‌سازی — سخت‌سازی API و انتشار نهایی پیش‌نمایش — ۱۴۰۵/۱۰/۰۸
+
+- commit `a67e7ee`: middleware شناسه درخواست اضافه شد؛ header معتبر `X-Request-ID` روی پاسخ‌ها تنظیم می‌شود.
+- خطاهای DRF اکنون علاوه بر کلیدهای سازگار قبلی، `code`، `message`، `details` و `request_id` دارند.
+- ورود ناموفق با کلید ترکیبی IP/email محدود شد: بعد از ۵ تلاش ناموفق در ۱۵ دقیقه پاسخ 429 و `Retry-After` برمی‌گردد؛ نیاز به cache مشترک در چند instance در مستندات ثبت شده است.
+- Swagger UI احراز‌شده در `/api/v1/docs/` و schema JSON در `/api/v1/schema.json` در دسترس هستند.
+- CI run `52506143486` برای `a67e7ee` موفق شد: SQLite، OpenAPI، Go، frontend، PHP، Compose، PostgreSQL، concurrency و smoke همگی سبز هستند.
+- deployment run `52506907199` برای snapshot `816bfcd` موفق شد؛ build، اجرای isolated demo، اتصال Caddy، HTTPS verification و حذف cache موقت همگی موفق هستند.
+- بررسی مستقیم endpoint در `https://cloudcrm.45.11.186.199.sslip.io/login` با HTTP 200، عنوان فارسی و TLS فعال انجام شد.
+- مواردی که همچنان عمداً باز هستند: تست E2E واقعی مرورگر و چند viewport، audit کامل accessibility، load test، backup/restore، CSP و hardening نهایی Caddy، و تأیید نهایی طرح بصری توسط کاربر.
