@@ -47,6 +47,8 @@ jobs:
         run: docker compose config --quiet
       - name: Build and run compose integration
         run: docker compose up --build -d
+      - name: Django tests on PostgreSQL
+        run: docker compose exec -T backend python manage.py test core.tests --noinput -v 1
       - name: Smoke test authenticated routes
         run: bash scripts/smoke-compose.sh
       - name: Diagnostics

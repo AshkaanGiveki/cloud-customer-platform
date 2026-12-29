@@ -77,3 +77,58 @@ class AccessTests(TestCase):
         self.assertIn('/api/v1/customers/',response.data['paths'])
         self.assertIn('/api/v1/services/{id}/status/',response.data['paths'])
         self.assertIn('patch',response.data['paths']['/api/v1/services/{id}/status/'])
+    def test_failed_history_insert_rolls_back_status(self):
+        from unittest.mock import patch
+        self.client.force_authenticate(self.admin)
+        with patch('core.views.ServiceStatusHistory.objects.create', side_effect=RuntimeError('simulated failure')):
+            with self.assertRaises(RuntimeError):
+                self.client.patch(f'/api/v1/services/{self.service.pk}/status/', {'status':'suspended'}, format='json')
+        self.service.refresh_from_db()
+        self.assertEqual(self.service.status, 'active')
+        self.assertEqual(ServiceStatusHistory.objects.count(), 0)
+
+    def test_customer_can_only_see_own_services_and_history(self):
+        own=Service.objects.create(customer=self.a, name='خودم', service_type='vps')
+        ServiceStatusHistory.objects.create(service=own, changed_by=self.admin, previous_status='active', new_status='suspended')
+        self.client.force_authenticate(self.user_a)
+        self.assertEqual(self.client.get(f'/api/v1/customers/{self.a.pk}/services/').data['count'], 1)
+        self.assertEqual(self.client.get(f'/api/v1/services/{own.pk}/status-history/').data['count'], 1)
+        self.assertEqual(self.client.get(f'/api/v1/customers/{self.b.pk}/services/').status_code, 404)
+
+    def test_pagination_and_ordering(self):
+        self.client.force_authenticate(self.admin)
+        for n in range(22):
+            Customer.objects.create(full_name=f'مشتری {n:02d}', email=f'bulk{n}@example.test', phone='09120000000')
+        response=self.client.get('/api/v1/customers/?page_size=5&ordering=full_name')
+        self.assertEqual(response.status_code,200)
+        self.assertEqual(response.data['count'],24)
+        self.assertEqual(len(response.data['results']),5)
+        self.assertTrue(response.data['next'])
+
+from concurrent.futures import ThreadPoolExecutor
+from threading import Barrier
+from django.db import close_old_connections
+from django.test import TransactionTestCase, skipUnlessDBFeature
+
+class ConcurrentStatusTests(TransactionTestCase):
+    @skipUnlessDBFeature('has_select_for_update')
+    def test_parallel_updates_leave_a_consistent_history(self):
+        admin=User.objects.create_user(email='parallel@example.test', password='test-password', role='admin')
+        customer=Customer.objects.create(full_name='تست', email='parallel-customer@example.test', phone='09120000000')
+        service=Service.objects.create(customer=customer, name='سرویس', service_type='vps')
+        barrier=Barrier(2)
+        def change(value):
+            close_old_connections()
+            try:
+                client=APIClient(); client.force_authenticate(admin)
+                barrier.wait(timeout=10)
+                return client.patch(f'/api/v1/services/{service.pk}/status/', {'status':value}, format='json').status_code
+            finally:
+                close_old_connections()
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            responses=list(pool.map(change, ['suspended','active']))
+        self.assertEqual(responses, [200,200])
+        service.refresh_from_db()
+        history=list(ServiceStatusHistory.objects.filter(service=service).order_by('changed_at','id').values_list('previous_status','new_status'))
+        self.assertIn(history, [[('active','suspended')], [('active','suspended'),('suspended','active')]])
+        self.assertEqual(service.status, history[-1][1])
