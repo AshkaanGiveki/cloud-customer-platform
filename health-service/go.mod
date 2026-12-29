@@ -1,3 +1,3 @@
-module cloud-customer-platform/health-service
+module respina/health-service
 
 go 1.22
