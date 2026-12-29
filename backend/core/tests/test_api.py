@@ -107,7 +107,7 @@ class AccessTests(TestCase):
 
 from concurrent.futures import ThreadPoolExecutor
 from threading import Barrier
-from django.db import close_old_connections
+from django.db import close_old_connections, connections
 from django.test import TransactionTestCase, skipUnlessDBFeature
 
 class ConcurrentStatusTests(TransactionTestCase):
@@ -124,7 +124,10 @@ class ConcurrentStatusTests(TransactionTestCase):
                 barrier.wait(timeout=10)
                 return client.patch(f'/api/v1/services/{service.pk}/status/', {'status':value}, format='json').status_code
             finally:
-                close_old_connections()
+                # Each worker gets its own thread-local Django connection.  Closing
+                # only obsolete connections is not enough for PostgreSQL: the test
+                # runner may try to drop the database while these still exist.
+                connections.close_all()
         with ThreadPoolExecutor(max_workers=2) as pool:
             responses=list(pool.map(change, ['suspended','active']))
         self.assertEqual(responses, [200,200])
