@@ -32,7 +32,7 @@ export default function Services() {
   const filtered = Boolean(search || status || type);
 
   return <Shell>
-    <div className="page-heading"><div><div className="eyebrow">مدیریت سرویس‌های ابری</div><h1>سرویس‌ها</h1><p>سرویس‌های ثبت‌شده و وضعیت آن‌ها را یکجا ببینید.</p></div></div>
+    <div className="page-heading"><div><div className="eyebrow">مدیریت مشتریان و سرویس‌ها</div><h1>سرویس‌ها</h1><p>سرویس‌های ثبت‌شده و وضعیت آن‌ها را یکجا ببینید.</p></div></div>
     <section className="panel" aria-labelledby="service-list-heading">
       <div className="panel-top"><div><h2 id="service-list-heading">فهرست سرویس‌ها</h2><p>{query.data ? `${query.data.count.toLocaleString('fa-IR')} سرویس` : 'مشاهده و مدیریت سرویس‌ها'}</p></div></div>
       <div className="filter-bar">
