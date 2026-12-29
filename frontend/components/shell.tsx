@@ -51,7 +51,7 @@ export function Shell({children}: {children: React.ReactNode}) {
         {menu ? <X/> : <Menu/>}
       </button>
       <aside className={'sidebar ' + (menu ? 'open' : '')} id="main-navigation">
-        <div className="brand"><div className="brandicon"><Cloud size={21}/></div><div><b>ابرنما</b><span>مدیریت سرویس‌های ابری</span></div></div>
+        <div className="brand"><div className="brandicon"><Cloud size={21}/></div><div><b>رسپینا</b><span>مدیریت مشتریان و سرویس‌ها</span></div></div>
         <div className="nav-caption">فضای کاری</div>
         <nav aria-label="ناوبری اصلی">
           {isAdmin && <>
