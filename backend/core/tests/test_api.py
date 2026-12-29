@@ -38,3 +38,34 @@ class AccessTests(TestCase):
         r=client.post('/api/v1/auth/login/',{'email':self.admin.email,'password':'test-password'},format='json',HTTP_X_CSRFTOKEN=token)
         self.assertEqual(r.status_code,200)
         self.assertEqual(client.get('/api/v1/auth/me/').status_code,200)
+    def test_customer_cannot_create_service_or_access_history(self):
+        self.client.force_authenticate(self.user_a)
+        create=self.client.post(f'/api/v1/customers/{self.a.pk}/services/',{'name':'x','service_type':'vps','status':'active'},format='json')
+        self.assertEqual(create.status_code,403)
+        self.assertEqual(self.client.get(f'/api/v1/services/{self.service.pk}/status-history/').status_code,404)
+    def test_admin_create_and_search_with_customer_id_protected(self):
+        self.client.force_authenticate(self.admin)
+        result=self.client.post('/api/v1/customers/',{'full_name':'نمونه تست','email':'new@example.test','phone':'09121111112'},format='json')
+        self.assertEqual(result.status_code,201)
+        cid=result.data['id']
+        result=self.client.post(f'/api/v1/customers/{cid}/services/',{'name':'my vps','service_type':'vps','customer_id':self.b.pk},format='json')
+        self.assertEqual(result.status_code,400)
+        result=self.client.post(f'/api/v1/customers/{cid}/services/',{'name':'my vps','service_type':'vps'},format='json')
+        self.assertEqual(result.status_code,201)
+        self.assertEqual(result.data['customer_id'],cid)
+        result=self.client.get('/api/v1/customers/?search=new@example.test')
+        self.assertEqual(result.data['count'],1)
+        self.assertEqual(result.data['results'][0]['service_count'],1)
+    def test_invalid_inputs_and_unsupported_methods(self):
+        self.client.force_authenticate(self.admin)
+        self.assertEqual(self.client.post('/api/v1/customers/',{'full_name':' ','email':'bad','phone':'abc'},format='json').status_code,400)
+        self.assertEqual(self.client.get('/api/v1/customers/?ordering=password').status_code,400)
+        self.assertEqual(self.client.delete(f'/api/v1/customers/{self.a.pk}/').status_code,405)
+    def test_logout_revokes_session(self):
+        client=APIClient(enforce_csrf_checks=True)
+        client.get('/api/v1/auth/csrf/')
+        token=client.cookies['csrftoken'].value
+        self.assertEqual(client.post('/api/v1/auth/login/',{'email':self.admin.email,'password':'test-password'},format='json',HTTP_X_CSRFTOKEN=token).status_code,200)
+        token=client.cookies['csrftoken'].value
+        self.assertEqual(client.post('/api/v1/auth/logout/',{},format='json',HTTP_X_CSRFTOKEN=token).status_code,204)
+        self.assertNotEqual(client.get('/api/v1/auth/me/').status_code,200)

@@ -6,7 +6,7 @@ trap 'rm -rf "$tmpdir"' EXIT
 jar="$tmpdir/cookies"
 code() { curl -sS -o "$tmpdir/body" -w '%{http_code}' "$@"; }
 for attempt in $(seq 1 40); do
-  if curl -fsS "$base/health" >"$tmpdir/health" 2>/dev/null; then break; fi
+  if curl -fsS "$base/health" >"$tmpdir/health" 2>/dev/null && curl -fsS "$base/api/v1/auth/csrf/" -o /dev/null 2>/dev/null && curl -fsS "$base/login" -o /dev/null 2>/dev/null; then break; fi
   sleep 2
 done
 curl -fsS "$base/health" | python3 -c 'import json,sys; assert json.load(sys.stdin)["status"] == "healthy"'
