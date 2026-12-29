@@ -7,7 +7,7 @@ import (
  "os/signal"
  "syscall"
  "time"
- "cloud-customer-platform/health-service/internal/health"
+ "respina/health-service/internal/health"
 )
 func main(){
  base:=os.Getenv("API_BASE_URL"); if base=="" {base="http://backend:8000"}
